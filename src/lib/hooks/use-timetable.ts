@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import {
   initialSchedule,
   coursesData,
@@ -15,6 +15,25 @@ export function useTimetable() {
   const [schedule, setSchedule] = useState<Schedule>(initialSchedule);
   const [draggedItem, setDraggedItem] = useState<ScheduleEntry | null>(null);
   const [clash, setClash] = useState<Clash>({ type: "none", message: "" });
+
+  const facultyWorkload = useMemo(() => {
+    return facultyData.map(faculty => {
+        const load = schedule.reduce((acc, entry) => {
+            if (entry.facultyId === faculty.id) {
+                const course = coursesData.find(c => c.id === entry.courseId);
+                // Assuming 1 session = 1 hour
+                return acc + 1; 
+            }
+            return acc;
+        }, 0);
+        return {
+            name: faculty.name,
+            load,
+            maxLoad: faculty.maxLoad
+        };
+    });
+  }, [schedule]);
+
 
   const findClash = useCallback((
     item: ScheduleEntry,
@@ -115,9 +134,9 @@ export function useTimetable() {
     setClash({ type: "none", message: "" });
   };
 
-  const handleSubstitute = useCallback((courseId: string, newFacultyId: string) => {
+  const handleSubstitute = useCallback((courseId: string, newFacultyId: string, day: string, timeslot: string) => {
     setSchedule(prev => prev.map(entry => {
-        if (entry.courseId === courseId) {
+        if (entry.courseId === courseId && entry.day === day && entry.timeslot === timeslot) {
             return { ...entry, facultyId: newFacultyId };
         }
         return entry;
@@ -139,5 +158,6 @@ export function useTimetable() {
     findClash,
     clearClash,
     handleSubstitute,
+    facultyWorkload,
   };
 }

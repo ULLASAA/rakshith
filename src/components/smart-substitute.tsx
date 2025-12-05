@@ -27,6 +27,7 @@ interface SmartSubstituteProps {
   course: Course;
   originalFaculty: Faculty;
   allFaculty: Faculty[];
+  onConfirm: (courseId: string, newFacultyId: string, day: string, timeslot: string) => void;
 }
 
 const SmartSubstitute: React.FC<SmartSubstituteProps> = ({
@@ -36,6 +37,7 @@ const SmartSubstitute: React.FC<SmartSubstituteProps> = ({
   course,
   originalFaculty,
   allFaculty,
+  onConfirm,
 }) => {
   const [suggestion, setSuggestion] = useState<SuggestSubstituteFacultyOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -68,11 +70,10 @@ const SmartSubstitute: React.FC<SmartSubstituteProps> = ({
 
   const handleConfirm = () => {
     if (suggestedFaculty) {
-        // In a real app, you'd call a function passed via props to update the schedule state
-        console.log(`Substituting ${originalFaculty.name} with ${suggestedFaculty.name} for ${course.name}`);
+        onConfirm(course.id, suggestedFaculty.id, scheduleEntry.day, scheduleEntry.timeslot);
         toast({
             title: "Substitution Successful",
-            description: `${suggestedFaculty.name} will now teach ${course.name}.`,
+            description: `${suggestedFaculty.name} will now teach ${course.name} for this slot.`,
         });
         onOpenChange(false);
     }

@@ -21,7 +21,7 @@ interface TimetableProps {
   clash: Clash;
   findClash: (item: ScheduleEntry, day: string, timeslot: string, schedule: Schedule) => Clash;
   clearClash: () => void;
-  onSubstitute: (courseId: string, newFacultyId: string) => void;
+  onSubstitute: (courseId: string, newFacultyId: string, day: string, timeslot: string) => void;
 }
 
 const Timetable: React.FC<TimetableProps> = ({
@@ -36,6 +36,7 @@ const Timetable: React.FC<TimetableProps> = ({
   onDragEnd,
   draggedItem,
   clash,
+  onSubstitute,
 }) => {
   const [substituteModalOpen, setSubstituteModalOpen] = useState(false);
   const [selectedEntry, setSelectedEntry] = useState<ScheduleEntry | null>(null);
@@ -136,6 +137,7 @@ const Timetable: React.FC<TimetableProps> = ({
           course={getCourseById(selectedEntry.courseId)!}
           originalFaculty={getFacultyById(selectedEntry.facultyId)!}
           allFaculty={faculty}
+          onConfirm={onSubstitute}
         />
       )}
     </div>
