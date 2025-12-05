@@ -7,13 +7,17 @@ import {
 } from "@/components/ui/sidebar"
 import AppSidebar from "@/components/app-sidebar"
 import { Button } from "@/components/ui/button"
-import { Search } from "lucide-react"
+import { Search, Loader2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 
 export default function DashboardLayout({
   children,
+  isGenerating,
+  onGenerateTimetable,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode,
+  isGenerating?: boolean,
+  onGenerateTimetable?: () => void,
 }) {
   return (
     <SidebarProvider>
@@ -35,7 +39,10 @@ export default function DashboardLayout({
                 </div>
               </form>
             </div>
-            <Button>Generate Timetable</Button>
+            <Button onClick={onGenerateTimetable} disabled={isGenerating}>
+              {isGenerating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isGenerating ? "Generating..." : "Generate Timetable"}
+            </Button>
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </SidebarInset>

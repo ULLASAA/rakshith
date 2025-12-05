@@ -9,19 +9,21 @@ import {
   DAYS,
   TIMESLOTS,
 } from "@/lib/data";
-import type { Schedule, ScheduleEntry, Clash, Faculty, Course } from "@/lib/types";
+import type { Schedule, ScheduleEntry, Clash } from "@/lib/types";
+import { generateTimetable } from "@/ai/flows/generate-timetable";
+import { useToast } from "@/hooks/use-toast";
 
 export function useTimetable() {
   const [schedule, setSchedule] = useState<Schedule>(initialSchedule);
   const [draggedItem, setDraggedItem] = useState<ScheduleEntry | null>(null);
   const [clash, setClash] = useState<Clash>({ type: "none", message: "" });
+  const [isGenerating, setIsGenerating] = useState(false);
+  const { toast } = useToast();
 
   const facultyWorkload = useMemo(() => {
     return facultyData.map(faculty => {
         const load = schedule.reduce((acc, entry) => {
             if (entry.facultyId === faculty.id) {
-                const course = coursesData.find(c => c.id === entry.courseId);
-                // Assuming 1 session = 1 hour
                 return acc + 1; 
             }
             return acc;
@@ -83,7 +85,6 @@ export function useTimetable() {
     item: ScheduleEntry
   ) => {
     setDraggedItem(item);
-    // Use a transparent image to hide the default drag preview
     const img = new Image();
     img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     e.dataTransfer.setDragImage(img, 0, 0);
@@ -142,6 +143,35 @@ export function useTimetable() {
         return entry;
     }));
   }, []);
+  
+  const handleGenerateTimetable = useCallback(async () => {
+    setIsGenerating(true);
+    toast({
+        title: 'Generating Timetable...',
+        description: 'The AI is working on creating a new schedule. Please wait.',
+    });
+    try {
+        const result = await generateTimetable();
+        if (result.schedule) {
+            setSchedule(result.schedule);
+            toast({
+                title: 'Timetable Generated Successfully!',
+                description: 'The new timetable has been loaded.',
+            });
+        } else {
+            throw new Error("AI did not return a schedule.");
+        }
+    } catch (error) {
+        console.error("Error generating timetable:", error);
+        toast({
+            variant: "destructive",
+            title: 'Error Generating Timetable',
+            description: 'There was an issue creating the schedule. Please try again.',
+        });
+    } finally {
+        setIsGenerating(false);
+    }
+  }, [toast]);
 
   return {
     schedule,
@@ -159,5 +189,7 @@ export function useTimetable() {
     clearClash,
     handleSubstitute,
     facultyWorkload,
+    isGenerating,
+    handleGenerateTimetable,
   };
 }
